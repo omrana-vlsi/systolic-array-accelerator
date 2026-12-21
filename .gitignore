@@ -1,0 +1,8 @@
+*.vcd
+*.fst
+sim/
+pnr/runs/
+*.log
+*.lib
+*.lef
+*.db
