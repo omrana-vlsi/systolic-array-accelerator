@@ -36,3 +36,7 @@ vvp sim/pe_sim
 
 ## Background
 The systolic array is a known architecture (Kung & Leiserson, 1978; Google TPU). This project's focus is a full implementation plus measured power savings from zero-skipping.
+## Zero-skipping waveform
+Upper `a_m` and `b_m`: skip ON (values held on zeros). Lower: skip OFF. Both `acc` results match.
+
+[Zero-skipping waveform](docs/images/pe_zeroskip.png)
