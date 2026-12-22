@@ -2,19 +2,50 @@
 
 Environment: Ubuntu VM with free, open-source tools.
 
-## 1. Install the tools
+## Install the tools
 ```bash
 sudo apt update
 sudo apt install -y iverilog gtkwave yosys git
 ```
+| Tool | Used for |
+|---|---|
+| `iverilog` | Compiles the Verilog files |
+| `vvp` | Runs the compiled simulation (comes with `iverilog`) |
+| `gtkwave` | Shows waveforms |
+| `yosys` | Synthesis |
+| `git` | Saves versions of the project |
 
-## 2. Simulate the PE
-Run from the project's main folder.
+## Get the project
 ```bash
-mkdir -p sim
+git clone https://github.com/omrana-vlsi/systolic-array-accelerator.git
+cd systolic-array-accelerator
+mkdir -p sim        # simulation outputs go here (not uploaded)
+```
+
+The folders were first created with:
+```bash
+mkdir -p rtl tb sim synth pnr scripts reports docs/images
+```
+
+## Run every test at once
+From the project's main folder:
+```bash
+bash scripts/run_tests.sh
+```
+Each block should print `PASS`. The full output of each test is saved in `sim/<name>.log`.
+
+---
+
+**The simulation commands below run inside the `sim` folder:**
+```bash
 cd sim
-iverilog -o pe_sim ../rtl/pe.v ../tb/tb_pe.v   # compile the design and testbench
-vvp pe_sim                                     # run the simulation
+```
+
+## PE with zero-skipping
+```bash
+iverilog -o pe_sim ../rtl/pe.v ../tb/tb_pe.v   # compile
+vvp pe_sim                                     # run
+gtkwave pe.vcd &                               # view the waveform
 ```
 Expected output:
 ```
@@ -23,33 +54,67 @@ Multiplier input changes: ON=4 OFF=8
 PASS: ON=0 OFF=0
 PASS: ON=16384 OFF=16384
 ```
+Signals to view: `clk`, `a_in`, `b_in`, `a_m`, `b_m`, `go`, `acc` from `dut_on` and `dut_off`.
 
-## 3. View the waveform
+## 4x4 array
 ```bash
-gtkwave pe.vcd &
-```
-Add the signals from `dut_on` and `dut_off`, then compare `a_m`, `b_m` and `acc`.
-
-## 4. Simulate the 4x4 array
-```bash
-cd sim
 iverilog -o array_sim ../rtl/pe.v ../rtl/skew.v ../rtl/systolic_array.v ../tb/tb_array.v
 vvp array_sim
+gtkwave array.vcd &
 ```
-Expected last line: `ALL TESTS PASSED`
+Expected last result: `ALL TESTS PASSED`
 
-## 5. Simulate the ReLU and the controller
+Signals to view: `go` from the diagonal PEs, `row[0]/col[0]` to `row[3]/col[3]`, between 148 ns and 196 ns.
+
+## ReLU
 ```bash
-cd sim
 iverilog -o relu_sim ../rtl/relu.v ../tb/tb_relu.v
 vvp relu_sim
+gtkwave relu.vcd &
+```
+Expected last result: `ALL RELU TESTS PASSED`
+
+Signals to view: `relu_en`, `x`, `y`.
+
+## Controller FSM
+```bash
 iverilog -o controller_sim ../rtl/controller.v ../tb/tb_controller.v
 vvp controller_sim
+gtkwave controller.vcd &
 ```
-To run every test at once, from the main folder: `bash scripts/run_tests.sh`
+Expected last result: `ALL CONTROLLER TESTS PASSED`
 
-## 6. Synthesis (Yosys)
+Signals to view: `clk`, `start`, `state`, `load`, `feed`, `count`, `busy`, `done` from `dut`, between 12 ns and 84 ns.
+
+## GTKWave tips
+- Add signals: select them, then click **Append**.
+- Show negative numbers: select the signals in the middle column, then right-click, **Data Format**, **Signed Decimal**.
+- Zoom to a time range: type the times in **From** and **To**, pressing Enter after each.
+
+---
+
+## Synthesis (Yosys)
 To be added.
 
-## 7. Layout to GDSII (OpenLane)
+## Layout to GDSII (OpenLane)
 To be added.
+
+---
+
+## Save work with Git
+First-time setup:
+```bash
+git init
+git branch -M main
+git remote add origin https://github.com/omrana-vlsi/systolic-array-accelerator.git
+git add .
+git commit -m "First commit"
+git push -u origin main
+```
+After each stage, from the project's main folder:
+```bash
+git add .                              # choose the changed files
+git status                             # check what will be saved
+git commit -m "Describe the change"    # save a snapshot
+git push                               # upload to GitHub
+```
