@@ -40,3 +40,6 @@ The systolic array is a known architecture (Kung & Leiserson, 1978; Google TPU).
 Upper `a_m` and `b_m`: skip ON (values held on zeros). Lower: skip OFF. Both `acc` results match.
 
 [Zero-skipping waveform](docs/images/pe_zeroskip.png)
+
+## Commands
+All commands used are in [docs/commands.md](docs/commands.md).
