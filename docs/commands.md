@@ -30,8 +30,16 @@ gtkwave pe.vcd &
 ```
 Add the signals from `dut_on` and `dut_off`, then compare `a_m`, `b_m` and `acc`.
 
-## 4. Synthesis (Yosys)
+## 4. Simulate the 4x4 array
+```bash
+cd sim
+iverilog -o array_sim ../rtl/pe.v ../rtl/skew.v ../rtl/systolic_array.v ../tb/tb_array.v
+vvp array_sim
+```
+Expected last line: `ALL TESTS PASSED`
+
+## 5. Synthesis (Yosys)
 To be added.
 
-## 5. Layout to GDSII (OpenLane)
+## 6. Layout to GDSII (OpenLane)
 To be added.
