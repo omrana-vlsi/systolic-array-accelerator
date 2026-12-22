@@ -38,8 +38,18 @@ vvp array_sim
 ```
 Expected last line: `ALL TESTS PASSED`
 
-## 5. Synthesis (Yosys)
+## 5. Simulate the ReLU and the controller
+```bash
+cd sim
+iverilog -o relu_sim ../rtl/relu.v ../tb/tb_relu.v
+vvp relu_sim
+iverilog -o controller_sim ../rtl/controller.v ../tb/tb_controller.v
+vvp controller_sim
+```
+To run every test at once, from the main folder: `bash scripts/run_tests.sh`
+
+## 6. Synthesis (Yosys)
 To be added.
 
-## 6. Layout to GDSII (OpenLane)
+## 7. Layout to GDSII (OpenLane)
 To be added.

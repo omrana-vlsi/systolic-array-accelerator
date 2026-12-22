@@ -16,5 +16,6 @@ run() {                                 # run <name> <verilog files...>
 run pe    ../rtl/pe.v ../tb/tb_pe.v
 run array ../rtl/pe.v ../rtl/skew.v ../rtl/systolic_array.v ../tb/tb_array.v
 run relu  ../rtl/relu.v ../tb/tb_relu.v
+run controller ../rtl/controller.v ../tb/tb_controller.v
 
 exit $failed

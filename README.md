@@ -2,7 +2,7 @@
 
 A Verilog hardware accelerator for matrix multiplication, the main operation in neural networks. It includes ReLU and **zero-skipping**, which avoids useless multiplications by zero to reduce switching activity.
 
-**Status:** in progress. The array and ReLU are verified in simulation. The controller is next.
+**Status:** in progress. The array, ReLU and controller are verified in simulation. The top module is next.
 
 ## Architecture
 
@@ -14,7 +14,7 @@ flowchart LR
     SB --> ARR
     ARR --> R[ReLU]
     R --> OUT[16 results]
-    FSM[Controller FSM - planned] -.-> ARR
+    FSM[Controller FSM] --> ARR
 ```
 
 Each PE multiplies, accumulates, and passes A to the right and B down. Each PE holds one element of the result (output-stationary).
@@ -73,7 +73,8 @@ All commands are listed in [docs/commands.md](docs/commands.md).
 - [x] PE with zero-skipping
 - [x] 4×4 array with input skew
 - [x] ReLU
-- [ ] Controller FSM and top module
+- [x] Controller FSM
+- [ ] Top module
 - [ ] Full verification
 - [ ] Synthesis (Yosys)
 - [ ] Power comparison: zero-skipping ON vs OFF
