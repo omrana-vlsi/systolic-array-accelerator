@@ -1,45 +1,88 @@
-# 4×4 INT8 Systolic-Array Neural-Network Accelerator
+# 4×4 INT8 Systolic-Array Accelerator
 
-A small hardware accelerator for matrix multiplication, the main operation in neural networks. Written in Verilog, with the goal of going from RTL to GDSII using free tools.
+A Verilog hardware accelerator for matrix multiplication, the main operation in neural networks. It includes ReLU and **zero-skipping**, which avoids useless multiplications by zero to reduce switching activity.
 
-**Status:** work in progress
+**Status:** in progress. The array and ReLU are verified in simulation. The controller is next.
 
-## Planned design
-- 4×4 output-stationary array with 16 processing elements (PEs)
-- Signed INT8 inputs and 20-bit accumulators
-- ReLU on the final results
-- Zero-skipping: skip the multiply when an input is 0, to save power
+## Architecture
 
-## Progress
-- [x] Single PE: multiply, accumulate, pass data on
-- [x] Zero-skipping in the PE
-- [x] 4×4 array with input skew
-- [ ] ReLU and controller FSM
-- [ ] Full verification
-- [ ] Synthesis (Yosys)
-- [ ] Power comparison: zero-skip ON vs OFF
-- [ ] Layout to GDSII (OpenLane)
-
-## Latest result
-PE checked in GTKWave. The accumulator gives 12, -18, 38, 16167, then returns to 0 on clear.
-
-## Run the PE test
-```bash
-mkdir -p sim
-iverilog -o sim/pe_sim rtl/pe.v tb/tb_pe.v
-vvp sim/pe_sim
+```mermaid
+flowchart LR
+    A[Matrix A] --> SA[Row skew]
+    B[Matrix B] --> SB[Column skew]
+    SA --> ARR[4x4 array of 16 PEs]
+    SB --> ARR
+    ARR --> R[ReLU]
+    R --> OUT[16 results]
+    FSM[Controller FSM - planned] -.-> ARR
 ```
 
-## Folders
-- `rtl/`: design files
-- `tb/`: testbenches
+Each PE multiplies, accumulates, and passes A to the right and B down. Each PE holds one element of the result (output-stationary).
+
+## Specifications
+
+| Feature | Value |
+|---|---|
+| Array size | 4×4 (16 PEs) |
+| Inputs | Signed 8-bit (INT8) |
+| Accumulator | Signed 20-bit, cannot overflow for a 4×4 multiply |
+| Compute time | 11 clock cycles per 4×4 multiply |
+| Activation | ReLU, can be switched on or off |
+| Zero-skipping | Can be switched on or off for comparison |
+| Clock and reset | Single clock, active-low reset |
+
+## Zero-skipping
+
+If either input is 0, the PE holds the old multiplier inputs and adds nothing. In the PE test, both modes give the same results:
+
+| | Skip OFF | Skip ON |
+|---|---|---|
+| Multiplier input changes | 8 | 4 |
+
+This is a small directed test, not a power measurement. Power will be measured after synthesis.
+
+![Zero-skipping waveform](docs/images/pe_zeroskip.png)
+
+## Array waveform
+
+Each `go` signal belongs to one PE on the diagonal. The staircase on the right shows the data moving through the array.
+
+![Array waveform](docs/images/array_wave.png)
+
+## Run the tests
+
+Needs [Icarus Verilog](https://github.com/steveicarus/iverilog).
+
+```bash
+bash scripts/run_tests.sh
+```
+
+All commands are listed in [docs/commands.md](docs/commands.md).
+
+## Repository structure
+
+| Folder | Contents |
+|---|---|
+| `rtl/` | Design files |
+| `tb/` | Self-checking testbenches |
+| `scripts/` | Test script |
+| `docs/` | Commands and waveform images |
+
+## Roadmap
+
+- [x] PE with zero-skipping
+- [x] 4×4 array with input skew
+- [x] ReLU
+- [ ] Controller FSM and top module
+- [ ] Full verification
+- [ ] Synthesis (Yosys)
+- [ ] Power comparison: zero-skipping ON vs OFF
+- [ ] Layout to GDSII (OpenLane)
 
 ## Background
-The systolic array is a known architecture (Kung & Leiserson, 1978; Google TPU). This project's focus is a full implementation plus measured power savings from zero-skipping.
-## Zero-skipping waveform
-Upper `a_m` and `b_m`: skip ON (values held on zeros). Lower: skip OFF. Both `acc` results match.
 
-[Zero-skipping waveform](docs/images/pe_zeroskip.png)
+The systolic array is a known architecture (Kung and Leiserson, 1978; Google TPU). The focus of this project is a full implementation with measured zero-skipping savings.
 
-## Commands
-All commands used are in [docs/commands.md](docs/commands.md).
+## Author
+
+Om Rana ([omrana-vlsi](https://github.com/omrana-vlsi))
