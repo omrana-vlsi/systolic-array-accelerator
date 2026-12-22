@@ -12,7 +12,7 @@ A small hardware accelerator for matrix multiplication, the main operation in ne
 
 ## Progress
 - [x] Single PE: multiply, accumulate, pass data on
-- [ ] Zero-skipping in the PE
+- [x] Zero-skipping in the PE
 - [ ] 4×4 array with input skew
 - [ ] ReLU and controller FSM
 - [ ] Full verification
