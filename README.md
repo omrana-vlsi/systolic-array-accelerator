@@ -2,7 +2,7 @@
 
 A Verilog hardware accelerator for matrix multiplication, the main operation in neural networks. It includes ReLU and **zero-skipping**, which avoids useless multiplications by zero to reduce switching activity.
 
-**Status:** in progress. The array, ReLU and controller are verified in simulation. The top module is next.
+**Status:** in progress. The complete design is verified in simulation with 102 test jobs. Extended verification and synthesis are next.
 
 ## Architecture
 
@@ -26,7 +26,7 @@ Each PE multiplies, accumulates, and passes A to the right and B down. Each PE h
 | Array size | 4×4 (16 PEs) |
 | Inputs | Signed 8-bit (INT8) |
 | Accumulator | Signed 20-bit, cannot overflow for a 4×4 multiply |
-| Compute time | 11 clock cycles per 4×4 multiply |
+| Time per 4×4 multiply | 12 clock cycles (1 load + 11 compute) |
 | Activation | ReLU, can be switched on or off |
 | Zero-skipping | Can be switched on or off for comparison |
 | Clock and reset | Single clock, active-low reset |
@@ -74,7 +74,7 @@ All commands are listed in [docs/commands.md](docs/commands.md).
 - [x] 4×4 array with input skew
 - [x] ReLU
 - [x] Controller FSM
-- [ ] Top module
+- [x] Top module
 - [ ] Full verification
 - [ ] Synthesis (Yosys)
 - [ ] Power comparison: zero-skipping ON vs OFF

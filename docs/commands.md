@@ -86,6 +86,16 @@ Expected last result: `ALL CONTROLLER TESTS PASSED`
 
 Signals to view: `clk`, `start`, `state`, `load`, `feed`, `count`, `busy`, `done` from `dut`, between 12 ns and 84 ns.
 
+## Top module
+```bash
+iverilog -o top_sim ../rtl/*.v ../tb/tb_top.v
+vvp top_sim
+gtkwave top.vcd &
+```
+Expected last result: `ALL TOP TESTS PASSED`
+
+Signals to view: `clk`, `start`, `load`, `feed`, `a_row`, `b_col`, `busy`, `done`, `result` from `dut`, between 0 ns and 60 ns.
+
 ## GTKWave tips
 - Add signals: select them, then click **Append**.
 - Show negative numbers: select the signals in the middle column, then right-click, **Data Format**, **Signed Decimal**.
