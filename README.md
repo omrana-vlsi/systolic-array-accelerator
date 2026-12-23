@@ -86,6 +86,8 @@ Needs [Icarus Verilog](https://github.com/steveicarus/iverilog).
 bash scripts/run_tests.sh
 ```
 
+New to Verilog? Start with the [step-by-step build guide](docs/build_guide.md).
+
 All commands are listed in [docs/commands.md](docs/commands.md).
 
 ## Repository structure

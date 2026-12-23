@@ -1,0 +1,59 @@
+# Build this project from zero
+
+This guide is for complete beginners. It explains the order of the work. The exact commands for each step are in [commands.md](commands.md).
+
+## What you need
+- A computer with Ubuntu Linux. On Windows, install Ubuntu in VirtualBox (free).
+- The free tools under "Install the tools" in [commands.md](commands.md).
+
+## What you are building
+A circuit that multiplies two 4×4 matrices. Each answer is a row of A times a column of B:
+```
+A = 1 2    B = 5 6    Answer = 19 22      19 = 1x5 + 2x7
+    3 4        7 8             43 50
+```
+Sixteen small calculators, called processing elements (PEs), work together. Each PE works out one answer.
+
+## Words used here
+| Word | Meaning |
+|---|---|
+| Verilog | A language that describes hardware |
+| RTL | The Verilog code of the design, in `rtl/` |
+| Testbench | Code that tests the design, in `tb/`. It is not part of the chip |
+| Simulation | Running the design on a computer to check it |
+| Waveform | A graph of the signals over time |
+| Accumulator | A register that keeps a running sum |
+
+## Quick check
+Get the project and run every test, using "Get the project" and "Run every test at once" in [commands.md](commands.md). If every line says `PASS`, your setup works.
+
+## Build it step by step
+Write or read the files in this order. Test each block before starting the next one.
+
+| Step | Design files (`rtl/`) | Testbench (`tb/`) | What it does |
+|---|---|---|---|
+| 1 | `pe.v` | `tb_pe.v` | Multiplies two numbers and adds to a running sum. Skips the work if a number is 0 |
+| 2 | `skew.v`, `systolic_array.v` | `tb_array.v` | Connects 16 PEs. Row and column i start i clocks late, so the right numbers meet |
+| 3 | `relu.v` | `tb_relu.v` | Changes negative final answers to 0 |
+| 4 | `controller.v` | `tb_controller.v` | Runs the steps: IDLE, LOAD, COMPUTE (11 clocks), DONE |
+| 5 | `systolic_top.v` | `tb_top.v` | Stores A and B, and connects all the blocks |
+| 6 | none | `tb_verify.v` | Tries to break the finished design with 1,833 jobs |
+
+For every step:
+1. Write the design file and its testbench.
+2. Compile with `iverilog`.
+3. Run with `vvp`, and compare with the expected output in [commands.md](commands.md).
+4. Open the waveform with `gtkwave`, if the test creates one.
+5. Save the work with Git.
+
+## Common problems
+| Message | Fix |
+|---|---|
+| `command not found` | Install the tools again |
+| `No such file or directory` | You are in the wrong folder. Run `pwd`, then go to the folder named in commands.md |
+| `Unknown module type` | A design file is missing from the `iverilog` command |
+| `syntax error` | The file was not copied fully. Check the line number in the message |
+| A signal shows red `x` | It has no value yet. Check that reset is applied first |
+
+## Next stages
+Synthesis, power measurement and layout will be added here as they are completed.
