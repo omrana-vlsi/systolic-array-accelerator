@@ -2,7 +2,7 @@
 
 A Verilog hardware accelerator for matrix multiplication, the main operation in neural networks. It includes ReLU and **zero-skipping**, which avoids useless multiplications by zero to reduce switching activity.
 
-**Status:** in progress. The complete design is verified in simulation with 1,833 test jobs. Synthesis is next.
+**Status:** in progress. The design is verified in simulation and synthesized to gates. Power measurement is next.
 
 ## Architecture
 
@@ -78,6 +78,26 @@ These are switching counts at the multiplier inputs, not power. At 0% zeros in A
 
 ![Verification output](docs/images/verification.png)
 
+## Synthesis results
+
+Yosys turned the Verilog into real gates from the free SkyWater 130 nm library. The gate-level version was simulated again and gives correct answers.
+
+| | This design | 32-bit ALU (reference) | Ratio |
+|---|---|---|---|
+| Gates | 10929 | 1099 | 10x |
+| Flip-flops (included above) | 1210 | 99 | 12x |
+| Gate area (µm²) | 107020 | 8065 | 13x |
+
+This is gate area only, before layout. The reference is a simple 32-bit ALU with 8 operations and no multiplier (`synth/alu_ref.v`).
+
+One PE, drawn from the Verilog:
+
+![PE schematic](docs/images/pe_schematic.png)
+
+The controller as real gates:
+
+![Controller gates](docs/images/controller_gates.png)
+
 ## Run the tests
 
 Needs [Icarus Verilog](https://github.com/steveicarus/iverilog).
@@ -96,6 +116,8 @@ All commands are listed in [docs/commands.md](docs/commands.md).
 |---|---|
 | `rtl/` | Design files |
 | `tb/` | Self-checking testbenches |
+| `synth/` | Synthesis scripts and gate-level netlist |
+| `reports/` | Synthesis reports |
 | `scripts/` | Test script |
 | `docs/` | Commands and waveform images |
 
@@ -107,7 +129,7 @@ All commands are listed in [docs/commands.md](docs/commands.md).
 - [x] Controller FSM
 - [x] Top module
 - [x] Full verification
-- [ ] Synthesis (Yosys)
+- [x] Synthesis (Yosys)
 - [ ] Power comparison: zero-skipping ON vs OFF
 - [ ] Layout to GDSII (OpenLane)
 

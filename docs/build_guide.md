@@ -55,5 +55,12 @@ For every step:
 | `syntax error` | The file was not copied fully. Check the line number in the message |
 | A signal shows red `x` | It has no value yet. Check that reset is applied first |
 
+## Synthesis: from Verilog to gates
+Verilog only describes what the circuit does. Synthesis builds it from real gates, such as NAND gates and flip-flops, taken from a **gate library**. We use SkyWater 130 nm, which is free. The library file is downloaded and never uploaded to this repository.
+
+1. Download the library and run the synthesis script, using "Synthesis (Yosys)" in [commands.md](commands.md).
+2. The script runs the test again on the gates. The answers must still be correct.
+3. Read `reports/synth_summary.md`. More gates means a larger chip.
+
 ## Next stages
-Synthesis, power measurement and layout will be added here as they are completed.
+Power measurement and layout will be added here as they are completed.

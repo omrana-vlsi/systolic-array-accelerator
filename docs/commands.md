@@ -117,7 +117,25 @@ gtkwave top.vcd ../scripts/waves/top.gtkw &
 ---
 
 ## Synthesis (Yosys)
-To be added.
+Synthesis turns the Verilog into real logic gates. Run these from the project's main folder:
+```bash
+sudo apt install -y yosys graphviz wget    # once
+bash scripts/get_library.sh                # download the gate library (once)
+bash scripts/run_synth.sh                  # run everything below
+```
+Expected: `PASS  gate-level test`, then a table with the number of gates and the area.
+
+What the script runs:
+
+| Command | Result |
+|---|---|
+| `yosys synth/synth.ys` | The design as gates (`synth/netlist.v`) and `reports/synth_area.txt` |
+| `yosys synth/alu.ys` | A 32-bit ALU for the size comparison, `reports/alu_area.txt` |
+| `yosys synth/pictures.ys` | The schematic pictures in `docs/images/` |
+| `yosys synth/cells.ys` | Simulation models of the gates |
+| `iverilog` and `vvp` | Test of the gate-level design with 12 jobs |
+
+The gate counts can change a little with the Yosys version.
 
 ## Layout to GDSII (OpenLane)
 To be added.

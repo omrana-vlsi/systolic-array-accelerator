@@ -6,3 +6,5 @@ pnr/runs/
 *.lib
 *.lef
 *.db
+synth/cells.v
+*.dot

@@ -1,0 +1,7 @@
+read_liberty -lib synth/sky130.lib
+read_verilog synth/alu_ref.v
+synth -top alu_ref
+dfflibmap -liberty synth/sky130.lib
+abc -D 4000 -liberty synth/sky130.lib
+opt_clean -purge
+tee -o reports/alu_area.txt stat -liberty synth/sky130.lib

@@ -1,0 +1,12 @@
+# Block diagram of one PE, from the Verilog
+read_verilog rtl/pe.v
+proc
+opt
+clean
+show -format png -prefix docs/images/pe_schematic pe
+
+# The controller as real Sky130 gates, from the netlist
+design -reset
+read_liberty -lib synth/sky130.lib
+read_verilog synth/netlist.v
+show -format png -prefix docs/images/controller_gates controller

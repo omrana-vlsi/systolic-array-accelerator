@@ -1,0 +1,16 @@
+# Read the gate library and the design
+read_liberty -lib synth/sky130.lib
+read_verilog rtl/pe.v rtl/skew.v rtl/systolic_array.v rtl/relu.v rtl/controller.v rtl/systolic_top.v
+
+# Turn the Verilog into generic logic
+synth -top systolic_top
+
+# Map it to real Sky130 gates: registers first, then the logic (4 ns target)
+dfflibmap -liberty synth/sky130.lib
+abc -D 4000 -liberty synth/sky130.lib
+opt_clean -purge
+
+# Check the result, then save the report and the gate-level netlist
+check -assert
+tee -o reports/synth_area.txt stat -liberty synth/sky130.lib
+write_verilog -noattr synth/netlist.v

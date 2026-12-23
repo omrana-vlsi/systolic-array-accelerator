@@ -1,0 +1,4 @@
+# Write simple simulation models of the gates (latches are not used, so leave them out)
+read_liberty -ignore_miss_func synth/sky130.lib
+delete t:$_DLATCH_*
+write_verilog -noattr synth/cells.v
