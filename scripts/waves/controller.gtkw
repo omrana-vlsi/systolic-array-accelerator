@@ -1,0 +1,15 @@
+[timestart] 12000
+[size] 1500 600
+[pos] -1 -1
+*-13.700000 0
+@28
+tb_controller.clk
+tb_controller.start
+tb_controller.dut.state[1:0]
+tb_controller.load
+tb_controller.feed
+@24
+tb_controller.count[3:0]
+@28
+tb_controller.busy
+tb_controller.done

@@ -2,7 +2,7 @@
 
 A Verilog hardware accelerator for matrix multiplication, the main operation in neural networks. It includes ReLU and **zero-skipping**, which avoids useless multiplications by zero to reduce switching activity.
 
-**Status:** in progress. The complete design is verified in simulation with 102 test jobs. Extended verification and synthesis are next.
+**Status:** in progress. The complete design is verified in simulation with 1,833 test jobs. Synthesis is next.
 
 ## Architecture
 
@@ -49,6 +49,35 @@ Each `go` signal belongs to one PE on the diagonal. The staircase on the right s
 
 ![Array waveform](docs/images/array_wave.png)
 
+## Controller waveform
+
+One job: IDLE (`00`), LOAD (`01`), COMPUTE (`10`) for 11 clocks, then DONE (`11`).
+
+![Controller waveform](docs/images/controller_wave.png)
+
+## Full-design waveform
+
+One `start` pulse loads both matrices, feeds them for 4 clocks, and raises `done` when the 16 results are ready.
+
+![Full-design waveform](docs/images/top_wave.png)
+
+## Verification results
+
+1,833 jobs were compared with software-calculated answers, with 0 errors. They cover extreme values, recovery after a reset at every clock of a job, `start` while busy, and 1,000 random jobs.
+
+Effect of zero-skipping, using the same 100 jobs with skipping OFF and ON for each row:
+
+| Zeros in A | Multiplies done | Multiplier input bit flips, OFF → ON | Reduction |
+|---|---|---|---|
+| 0% | 6400 of 6400 | 63524 → 50712 | 20% |
+| 25% | 4800 of 6400 | 61000 → 38553 | 37% |
+| 50% | 3200 of 6400 | 54309 → 25939 | 52% |
+| 75% | 1600 of 6400 | 44429 → 13128 | 70% |
+
+These are switching counts at the multiplier inputs, not power. At 0% zeros in A, the reduction comes from holding the inputs still between jobs.
+
+![Verification output](docs/images/verification.png)
+
 ## Run the tests
 
 Needs [Icarus Verilog](https://github.com/steveicarus/iverilog).
@@ -75,7 +104,7 @@ All commands are listed in [docs/commands.md](docs/commands.md).
 - [x] ReLU
 - [x] Controller FSM
 - [x] Top module
-- [ ] Full verification
+- [x] Full verification
 - [ ] Synthesis (Yosys)
 - [ ] Power comparison: zero-skipping ON vs OFF
 - [ ] Layout to GDSII (OpenLane)

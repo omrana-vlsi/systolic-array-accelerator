@@ -96,6 +96,19 @@ Expected last result: `ALL TOP TESTS PASSED`
 
 Signals to view: `clk`, `start`, `load`, `feed`, `a_row`, `b_col`, `busy`, `done`, `result` from `dut`, between 0 ns and 60 ns.
 
+## Full verification
+```bash
+iverilog -o verify_sim ../rtl/*.v ../tb/tb_verify.v
+vvp verify_sim
+```
+Expected last result: `ALL VERIFICATION TESTS PASSED`
+
+## Open waveforms with the signals already added
+```bash
+gtkwave controller.vcd ../scripts/waves/controller.gtkw &
+gtkwave top.vcd ../scripts/waves/top.gtkw &
+```
+
 ## GTKWave tips
 - Add signals: select them, then click **Append**.
 - Show negative numbers: select the signals in the middle column, then right-click, **Data Format**, **Signed Decimal**.

@@ -1,0 +1,16 @@
+[timestart] 0
+[size] 1500 600
+[pos] -1 -1
+*-13.500000 0
+@28
+tb_top.clk
+tb_top.start
+tb_top.dut.u_ctrl.state[1:0]
+tb_top.dut.load
+tb_top.dut.feed
+@22
+tb_top.dut.a_row[31:0]
+tb_top.dut.b_col[31:0]
+@28
+tb_top.busy
+tb_top.done
