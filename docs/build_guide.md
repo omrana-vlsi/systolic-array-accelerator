@@ -71,5 +71,26 @@ A gate uses energy mostly when its signals change. So we run the design on the g
 
 **Clock gating:** a register uses energy at every clock, even when its value stays the same. `clk_gate.v` stops the clock of a register that has nothing to do. Each PE has two: one for the multiplier inputs and one for the accumulator.
 
-## Next stages
-Layout will be added here when it is completed.
+## Layout: from gates to a chip drawing
+Synthesis gives a list of gates and connections. Layout decides where each gate sits and draws every wire. The result is a **GDSII** file, which is what a chip factory receives.
+
+| Step | What happens |
+|---|---|
+| Floorplan | Choose the chip size, and put the pins around the edge |
+| Power lines | Draw a grid of metal that brings VDD and VSS to every gate |
+| Placement | Put the gates in rows, close to the gates they are connected to |
+| Clock tree | Add buffers, so that the clock reaches all flip-flops at about the same time |
+| Routing | Draw the wires, on 5 layers of metal |
+| GDSII | Join the wires with the drawings of the gates |
+
+Then the drawing is checked:
+
+| Check | Question it answers |
+|---|---|
+| Setup slack | Is every path fast enough for the clock? It must be 0 or more |
+| Hold slack | Does any signal arrive too early? It must be 0 or more |
+| Antenna | Can a long wire damage a gate during manufacturing? Small diodes prevent this |
+| DRC (design rule check) | Are the wires wide enough and far enough apart to be manufactured? |
+| LVS (layout versus schematic) | Does the drawing contain exactly the same circuit as the netlist? |
+
+Run it with "Layout to GDSII (OpenROAD and KLayout)" in [commands.md](commands.md). Routing is the longest step. The computer works on it for a while without printing anything, so check that it is alive with `tail -f pnr/runs/route.log` in a second terminal (stop with Ctrl + C).

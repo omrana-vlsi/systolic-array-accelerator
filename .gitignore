@@ -8,3 +8,4 @@ pnr/runs/
 *.db
 synth/cells.v
 *.dot
+pnr/pdk/

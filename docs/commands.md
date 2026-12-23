@@ -163,8 +163,41 @@ What the script does, for each amount of zeros, with skipping OFF and ON:
 | `sta` runs `synth/power.tcl` | Power reports, `reports/power_*.txt` |
 | `scripts/plot_power.py` | The chart `docs/images/power_chart.png` |
 
-## Layout to GDSII (OpenLane)
-To be added.
+## Layout to GDSII (OpenROAD and KLayout)
+OpenROAD was installed in the power stage. Install KLayout once, for the final file and the checks:
+```bash
+cd ~/eda
+./bin/micromamba create -y -r ~/eda/mm -n klayout --channel-priority flexible \
+  -c litex-hub -c conda-forge -c https://conda.anaconda.org/main \
+  "klayout=0.28.17_212_gfa14afbbf=*py37" "ruby=2.5.*"
+~/eda/mm/envs/eda/bin/python -m pip install "klayout==0.28.17.post1"
+QT_QPA_PLATFORM=offscreen ~/eda/mm/envs/klayout/bin/klayout -v      # prints KLayout 0.28.17
+```
+The KLayout 0.26.2 package of Ubuntu 22.04 (`apt`) crashes when it runs these checks, so do not use it here.
+
+Then, from the project's main folder, after the synthesis:
+```bash
+bash scripts/get_pdk.sh              # download the Sky130 layout files (once)
+bash scripts/run_layout.sh           # floorplan to GDSII, with all checks
+bash scripts/run_power.sh layout     # power with the real wires
+```
+Expected: a table with 0 routing errors, 0 antenna errors, 0 DRC errors and LVS `Match`.
+
+What the script runs:
+
+| Step | File | Result |
+|---|---|---|
+| Floorplan, power lines, placement, clock tree | `pnr/place.tcl` | `pnr/runs/4_clock.odb` |
+| Routing, wire extraction, timing | `pnr/route.tcl` | `pnr/runs/5_route.odb`, `final.def`, `final.spef` |
+| Simple names for the power tool | `pnr/clean_names.py` | `final.v`, `final.spef` |
+| Pictures | `pnr/pictures.tcl`, `scripts/plot_layout.py`, `pnr/gds_picture.py` | `docs/images/layout_*.png` |
+| Final chip drawing | `pnr/make_gds.py` | `pnr/runs/systolic_top.gds` |
+| DRC and LVS | KLayout with the Sky130 rules | `drc.lyrdb` and `lvs.lvsdb` in `pnr/runs/` |
+
+Open the finished chip and zoom in:
+```bash
+~/eda/mm/envs/klayout/bin/klayout -l pnr/pdk/sky130hd.lyp pnr/runs/systolic_top.gds
+```
 
 ---
 

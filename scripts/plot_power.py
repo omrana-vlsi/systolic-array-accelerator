@@ -1,10 +1,13 @@
-# Draws docs/images/power_chart.png from reports/power.csv
+# Draws the power chart. "power" = before layout, "layout_power" = after layout
 import csv
+import sys
 import matplotlib
 matplotlib.use("Agg")                    # draw to a file, no window needed
 import matplotlib.pyplot as plt
 
-rows = list(csv.DictReader(open("reports/power.csv")))
+name = sys.argv[1]
+when = "after" if name == "layout_power" else "before"
+rows = list(csv.DictReader(open(f"reports/{name}.csv")))
 off = [float(r["off_mW"]) for r in rows]
 on  = [float(r["on_mW"]) for r in rows]
 x   = range(len(rows))
@@ -23,7 +26,7 @@ ax.set_xticklabels([r["zeros"] + "%" for r in rows])
 ax.set_xlabel("Zeros in matrix A")
 ax.set_ylabel("Total power (mW)")
 ax.set_ylim(0, max(off) * 1.25)
-ax.set_title("Power of the gate-level design at 100 MHz, before layout", loc="left")
+ax.set_title(f"Power at 100 MHz, {when} layout", loc="left")
 ax.grid(axis="y", color="#e1e0d9", linewidth=0.8)
 ax.set_axisbelow(True)
 ax.tick_params(length=0)
@@ -31,4 +34,4 @@ for side in ("top", "right", "left"):
     ax.spines[side].set_visible(False)
 ax.legend(frameon=False, loc="upper right", ncol=2)
 fig.tight_layout()
-fig.savefig("docs/images/power_chart.png")
+fig.savefig(f"docs/images/{name}_chart.png")

@@ -2,7 +2,7 @@
 
 A Verilog hardware accelerator for matrix multiplication, the main operation in neural networks. It includes ReLU and **zero-skipping**, which avoids useless multiplications by zero to reduce switching activity.
 
-**Status:** in progress. The design is verified in simulation and synthesized to gates. Power is measured on the gates. Layout is next.
+**Status:** complete, from Verilog to GDSII. This is a learning project and the chip is not manufactured.
 
 ## Architecture
 
@@ -125,6 +125,60 @@ How to read these numbers:
 - They are estimates from OpenSTA with the Sky130 typical library, before layout. Wires, the clock tree and glitches are not included.
 - With 0% zeros there is still a saving, because the PEs also stop during idle clocks, when their inputs are 0.
 
+## Layout results
+
+OpenROAD turned the gates into a chip layout in the SkyWater 130 nm process, and KLayout checked it.
+
+| Check | Result |
+|---|---|
+| Chip size | 498 x 498 µm |
+| Total wire length | 313013 µm |
+| Clock | 100 MHz (10 ns) |
+| Setup slack | 4.17 ns |
+| Hold slack | 0.14 ns |
+| Routing errors | 0 |
+| Antenna errors | 0 |
+| DRC errors (metal and grid rules) | 0 |
+| LVS (drawing compared with circuit) | Match |
+
+![Finished chip](docs/images/layout_6_chip.png)
+
+A close-up of the same file. Red is transistor gates, green is silicon, and the other colors are metal wires:
+
+![Close-up](docs/images/layout_7_closeup.png)
+
+### Step by step
+
+| Floorplan and power lines | Placement |
+|---|---|
+| ![Floorplan](docs/images/layout_1_floorplan.png) | ![Placement](docs/images/layout_2_placement.png) |
+
+| Where each PE was placed | Clock tree |
+|---|---|
+| ![PE map](docs/images/layout_3_pe_map.png) | ![Clock tree](docs/images/layout_4_clock_tree.png) |
+
+Routing, with all the wires:
+
+![Routing](docs/images/layout_5_routing.png)
+
+### Power after layout
+
+Measured again with the real wires and the clock tree. The jobs are the same as before layout:
+
+| Zeros in A | Skip OFF (mW) | Skip ON (mW) | Power saved |
+|---|---|---|---|
+| 0% | 14.20 | 11.70 | 18% |
+| 25% | 13.70 | 10.60 | 23% |
+| 50% | 13.00 | 9.38 | 28% |
+| 75% | 12.10 | 7.92 | 35% |
+
+![Power after layout](docs/images/layout_power_chart.png)
+
+### Limits of these checks
+- Timing and power use the typical library only (25 °C, 1.8 V). A real chip must also pass at slow and fast conditions.
+- The DRC covers the metal layers and the manufacturing grid. The transistor layers inside the library gates are not checked again.
+- The design has no I/O pads, so it is a block and not a complete chip.
+
 ## Run the tests
 
 Needs [Icarus Verilog](https://github.com/steveicarus/iverilog).
@@ -143,9 +197,10 @@ All commands are listed in [docs/commands.md](docs/commands.md).
 |---|---|
 | `rtl/` | Design files |
 | `tb/` | Self-checking testbenches |
+| `pnr/` | Layout scripts (floorplan to GDSII) |
 | `synth/` | Synthesis and power scripts, gate-level netlist |
-| `reports/` | Synthesis and power reports |
-| `scripts/` | Scripts for tests, synthesis and power |
+| `reports/` | Synthesis, power and layout reports |
+| `scripts/` | Scripts that run each stage |
 | `docs/` | Commands and waveform images |
 
 ## Roadmap
@@ -158,7 +213,7 @@ All commands are listed in [docs/commands.md](docs/commands.md).
 - [x] Full verification
 - [x] Synthesis (Yosys)
 - [x] Power comparison: zero-skipping ON vs OFF
-- [ ] Layout to GDSII (OpenLane)
+- [x] Layout to GDSII (OpenROAD and KLayout)
 
 ## Background
 
