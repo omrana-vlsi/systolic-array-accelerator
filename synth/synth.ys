@@ -1,6 +1,9 @@
 # Read the gate library and the design
 read_liberty -lib synth/sky130.lib
-read_verilog rtl/pe.v rtl/skew.v rtl/systolic_array.v rtl/relu.v rtl/controller.v rtl/systolic_top.v
+read_verilog rtl/clk_gate.v rtl/pe.v rtl/skew.v rtl/systolic_array.v rtl/relu.v rtl/controller.v rtl/systolic_top.v
+
+# Use the library cell for clock gating
+read_verilog -overwrite synth/cg_map.v
 
 # Turn the Verilog into generic logic
 synth -top systolic_top

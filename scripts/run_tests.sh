@@ -13,8 +13,8 @@ run() {                                 # run <name> <verilog files...>
     fi
 }
 
-run pe    ../rtl/pe.v ../tb/tb_pe.v
-run array ../rtl/pe.v ../rtl/skew.v ../rtl/systolic_array.v ../tb/tb_array.v
+run pe    ../rtl/clk_gate.v ../rtl/pe.v ../tb/tb_pe.v
+run array ../rtl/clk_gate.v ../rtl/pe.v ../rtl/skew.v ../rtl/systolic_array.v ../tb/tb_array.v
 run relu  ../rtl/relu.v ../tb/tb_relu.v
 run controller ../rtl/controller.v ../tb/tb_controller.v
 run top ../rtl/*.v ../tb/tb_top.v

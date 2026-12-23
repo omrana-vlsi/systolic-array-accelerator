@@ -2,7 +2,7 @@
 
 A Verilog hardware accelerator for matrix multiplication, the main operation in neural networks. It includes ReLU and **zero-skipping**, which avoids useless multiplications by zero to reduce switching activity.
 
-**Status:** in progress. The design is verified in simulation and synthesized to gates. Power measurement is next.
+**Status:** in progress. The design is verified in simulation and synthesized to gates. Power is measured on the gates. Layout is next.
 
 ## Architecture
 
@@ -29,6 +29,7 @@ Each PE multiplies, accumulates, and passes A to the right and B down. Each PE h
 | Time per 4×4 multiply | 12 clock cycles (1 load + 11 compute) |
 | Activation | ReLU, can be switched on or off |
 | Zero-skipping | Can be switched on or off for comparison |
+| Clock gating | 2 clock gates per PE stop the clock of idle registers |
 | Clock and reset | Single clock, active-low reset |
 
 ## Zero-skipping
@@ -39,7 +40,7 @@ If either input is 0, the PE holds the old multiplier inputs and adds nothing. I
 |---|---|---|
 | Multiplier input changes | 8 | 4 |
 
-This is a small directed test, not a power measurement. Power will be measured after synthesis.
+This is a small directed test, not a power measurement. See [Power results](#power-results).
 
 ![Zero-skipping waveform](docs/images/pe_zeroskip.png)
 
@@ -84,9 +85,9 @@ Yosys turned the Verilog into real gates from the free SkyWater 130 nm library. 
 
 | | This design | 32-bit ALU (reference) | Ratio |
 |---|---|---|---|
-| Gates | 10929 | 1099 | 10x |
+| Gates | 10065 | 1099 | 9x |
 | Flip-flops (included above) | 1210 | 99 | 12x |
-| Gate area (µm²) | 107020 | 8065 | 13x |
+| Gate area (µm²) | 102896 | 8065 | 13x |
 
 This is gate area only, before layout. The reference is a simple 32-bit ALU with 8 operations and no multiplier (`synth/alu_ref.v`).
 
@@ -97,6 +98,32 @@ One PE, drawn from the Verilog:
 The controller as real gates:
 
 ![Controller gates](docs/images/controller_gates.png)
+
+## Power results
+
+Total power of the gate-level design at 100 MHz, for the same 20 jobs with zero-skipping OFF and ON:
+
+| Zeros in A | Skip OFF (mW) | Skip ON (mW) | Power saved |
+|---|---|---|---|
+| 0% | 8.80 | 7.14 | 19% |
+| 25% | 8.46 | 6.47 | 24% |
+| 50% | 8.00 | 5.63 | 30% |
+| 75% | 7.40 | 4.61 | 38% |
+
+![Power chart](docs/images/power_chart.png)
+
+**Why clock gating was added.** The first version only froze the multiplier inputs. Its registers still received the clock, and it saved much less:
+
+| Zeros in A | Saved without clock gating | Saved with clock gating |
+|---|---|---|
+| 0% | 1% | 19% |
+| 25% | 3% | 24% |
+| 50% | 5% | 30% |
+| 75% | 9% | 38% |
+
+How to read these numbers:
+- They are estimates from OpenSTA with the Sky130 typical library, before layout. Wires, the clock tree and glitches are not included.
+- With 0% zeros there is still a saving, because the PEs also stop during idle clocks, when their inputs are 0.
 
 ## Run the tests
 
@@ -116,9 +143,9 @@ All commands are listed in [docs/commands.md](docs/commands.md).
 |---|---|
 | `rtl/` | Design files |
 | `tb/` | Self-checking testbenches |
-| `synth/` | Synthesis scripts and gate-level netlist |
-| `reports/` | Synthesis reports |
-| `scripts/` | Test script |
+| `synth/` | Synthesis and power scripts, gate-level netlist |
+| `reports/` | Synthesis and power reports |
+| `scripts/` | Scripts for tests, synthesis and power |
 | `docs/` | Commands and waveform images |
 
 ## Roadmap
@@ -130,7 +157,7 @@ All commands are listed in [docs/commands.md](docs/commands.md).
 - [x] Top module
 - [x] Full verification
 - [x] Synthesis (Yosys)
-- [ ] Power comparison: zero-skipping ON vs OFF
+- [x] Power comparison: zero-skipping ON vs OFF
 - [ ] Layout to GDSII (OpenLane)
 
 ## Background

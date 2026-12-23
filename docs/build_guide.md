@@ -32,7 +32,7 @@ Write or read the files in this order. Test each block before starting the next 
 
 | Step | Design files (`rtl/`) | Testbench (`tb/`) | What it does |
 |---|---|---|---|
-| 1 | `pe.v` | `tb_pe.v` | Multiplies two numbers and adds to a running sum. Skips the work if a number is 0 |
+| 1 | `clk_gate.v`, `pe.v` | `tb_pe.v` | Multiplies two numbers and adds to a running sum. Skips the work if a number is 0 |
 | 2 | `skew.v`, `systolic_array.v` | `tb_array.v` | Connects 16 PEs. Row and column i start i clocks late, so the right numbers meet |
 | 3 | `relu.v` | `tb_relu.v` | Changes negative final answers to 0 |
 | 4 | `controller.v` | `tb_controller.v` | Runs the steps: IDLE, LOAD, COMPUTE (11 clocks), DONE |
@@ -62,5 +62,14 @@ Verilog only describes what the circuit does. Synthesis builds it from real gate
 2. The script runs the test again on the gates. The answers must still be correct.
 3. Read `reports/synth_summary.md`. More gates means a larger chip.
 
+## Power: how much energy the gates use
+A gate uses energy mostly when its signals change. So we run the design on the gates, record every change, and give the recording to OpenSTA, which adds up the power.
+
+1. Install the tools and run the script, using "Power (OpenSTA)" in [commands.md](commands.md).
+2. The same jobs run twice, with zero-skipping OFF and ON. The answers are checked both times.
+3. Read `reports/power_summary.md`. A larger saving at more zeros means zero-skipping works.
+
+**Clock gating:** a register uses energy at every clock, even when its value stays the same. `clk_gate.v` stops the clock of a register that has nothing to do. Each PE has two: one for the multiplier inputs and one for the accumulator.
+
 ## Next stages
-Power measurement and layout will be added here as they are completed.
+Layout will be added here when it is completed.

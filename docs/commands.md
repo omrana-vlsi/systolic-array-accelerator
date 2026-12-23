@@ -43,7 +43,7 @@ cd sim
 
 ## PE with zero-skipping
 ```bash
-iverilog -o pe_sim ../rtl/pe.v ../tb/tb_pe.v   # compile
+iverilog -o pe_sim ../rtl/clk_gate.v ../rtl/pe.v ../tb/tb_pe.v   # compile
 vvp pe_sim                                     # run
 gtkwave pe.vcd &                               # view the waveform
 ```
@@ -58,7 +58,7 @@ Signals to view: `clk`, `a_in`, `b_in`, `a_m`, `b_m`, `go`, `acc` from `dut_on` 
 
 ## 4x4 array
 ```bash
-iverilog -o array_sim ../rtl/pe.v ../rtl/skew.v ../rtl/systolic_array.v ../tb/tb_array.v
+iverilog -o array_sim ../rtl/clk_gate.v ../rtl/pe.v ../rtl/skew.v ../rtl/systolic_array.v ../tb/tb_array.v
 vvp array_sim
 gtkwave array.vcd &
 ```
@@ -136,6 +136,32 @@ What the script runs:
 | `iverilog` and `vvp` | Test of the gate-level design with 12 jobs |
 
 The gate counts can change a little with the Yosys version.
+
+## Power (OpenSTA)
+Install the tools once. This needs about 4 GB of free space. OpenROAD is used later for the layout:
+```bash
+sudo apt install -y wget bzip2 python3-matplotlib
+mkdir -p ~/eda && cd ~/eda
+wget -q https://conda.anaconda.org/conda-forge/linux-64/micromamba-1.5.8-0.tar.bz2
+tar xjf micromamba-1.5.8-0.tar.bz2 bin/micromamba
+./bin/micromamba create -y -r ~/eda/mm -n eda --channel-priority flexible \
+  -c litex-hub -c conda-forge -c https://conda.anaconda.org/main \
+  "openroad=2.0_12381" "fmt=8" "python=3.10.*=*_cpython"
+~/eda/mm/envs/eda/bin/sta -version         # prints 2.5.0
+```
+Then, from the project's main folder, after the synthesis:
+```bash
+bash scripts/run_power.sh
+```
+Expected: a table with the power for 0, 25, 50 and 75% zeros.
+
+What the script does, for each amount of zeros, with skipping OFF and ON:
+
+| Step | Result |
+|---|---|
+| `iverilog` and `vvp` run `tb/tb_power.v` on the gates | Checks the answers and records every signal in `power.vcd` |
+| `sta` runs `synth/power.tcl` | Power reports, `reports/power_*.txt` |
+| `scripts/plot_power.py` | The chart `docs/images/power_chart.png` |
 
 ## Layout to GDSII (OpenLane)
 To be added.

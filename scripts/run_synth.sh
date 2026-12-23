@@ -14,7 +14,7 @@ step "4. Making simulation models of the gates..." cells
 
 echo "5. Testing the gate-level design (1 to 3 minutes)..."
 sed 's/n < 100/n < 10/' tb/tb_top.v > sim/tb_gate.v     # 12 jobs, because gates run slowly
-( cd sim && iverilog -o gate_sim ../synth/netlist.v ../synth/cells.v tb_gate.v \
+( cd sim && iverilog -o gate_sim ../synth/netlist.v ../synth/cells.v ../synth/cg_cell.v tb_gate.v \
   && vvp gate_sim > gate.log )
 grep -q "ALL TOP TESTS PASSED" sim/gate.log || { echo "FAIL  (see sim/gate.log)"; exit 1; }
 echo "PASS  gate-level test"

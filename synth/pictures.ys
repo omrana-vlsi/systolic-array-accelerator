@@ -1,5 +1,5 @@
 # Block diagram of one PE, from the Verilog
-read_verilog rtl/pe.v
+read_verilog rtl/clk_gate.v rtl/pe.v
 proc
 opt
 clean
